@@ -27,11 +27,15 @@
 <script>
   // Read one input box
   const value = id => document.getElementById(id).value.trim();
-
   document.getElementById('make').addEventListener('click', () => {
 if (!isReady()) return;
     // 1. Package the details as a vCard
     const vcard = makeVcard();
+function isReady() {
+  if (value('name') && value('phone')) return true;
+  alert('Please enter your name and phone number first.');
+  return false;
+}
     // 2. Replace any old code with a new one
     const box = document.getElementById('qr');
     box.innerHTML = '';
@@ -61,11 +65,6 @@ if (!isReady()) return;
   link.click();
 });
 function makeVcard() {
-function isReady() {
-  if (value('name') && value('phone')) return true;
-  alert('Please enter your name and phone number first.');
-  return false;
-}
   return [
     'BEGIN:VCARD',
     'VERSION:3.0',
