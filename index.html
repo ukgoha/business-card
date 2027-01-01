@@ -14,11 +14,13 @@
 #card { background: #14302a; color: white; padding: 1.25rem; border-radius: 10px; border-left: 8px solid #d4a531; overflow-wrap: anywhere; }
 #card h2 { margin: 0 0 .5rem; }
 #card p { margin: .2rem 0; }
+#show-photo { object-fit: contain; background: white; border-radius: 8px; }
 </style>
 </head>
 <body>
   <h1>My business card</h1>
 <div id="card">
+<img id="show-photo" alt="" width="80" height="80" hidden>
   <h2 id="show-name"></h2>
   <p id="show-job"></p>
   <p id="show-company"></p>
@@ -32,13 +34,25 @@
   <label>Email <input id="email" type="email"></label>
 <label>Telegram username <input id="telegram" placeholder="without @"></label>
 <label>Website <input id="website" type="url" placeholder="https://"></label>
+<label>Photo or logo <input id="photo" type="file" accept="image/*"></label>
   <button id="make">Show my QR code</button>
   <div id="qr"></div>
+<h2>Saved cards</h2>
+<button id="scan">Scan a QR code</button>
+<div id="reader"></div>
+<label>Add a .vcf file <input id="import" type="file" accept=".vcf,text/vcard"></label>
+<ul id="contacts"></ul>
 <button id="save">Download contact file</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   // Read one input box
   const value = id => document.getElementById(id).value.trim();
+function isReady() {
+  if (value('name') && value('phone')) return true;
+  alert('Please enter your name and phone number first.');
+  return false;
+}
   document.getElementById('make').addEventListener('click', () => {
 if (!isReady()) return;
     // 1. Package the details as a vCard
@@ -67,14 +81,15 @@ fields.forEach(id => {
   });
 });
 document.getElementById('save').addEventListener('click', () => {
-if (!isReady()) return;
-  const vcard = makeVcard();
-  // Turn the text into a file and download it
-  const file = new Blob([vcard], { type: 'text/vcard' });
+  if (!isReady()) return;
+
+  const file = new Blob([makeVcard()], { type: 'text/vcard' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
   link.download = 'my-card.vcf';
+  document.body.appendChild(link);  // some browsers need this
   link.click();
+  link.remove();
 });
 function makeVcard() {
   const lines = [
@@ -102,6 +117,49 @@ function updateCard() {
 
 document.addEventListener('input', updateCard);  // while typing
 updateCard();                                    // when the page opens
+const picture = document.getElementById('show-photo');
+
+function showPhoto(data) {
+  if (!data) return;
+  picture.src = data;
+  picture.hidden = false;
+}
+
+document.getElementById('photo').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  // Shrink the picture so it fits in browser storage
+  const image = await createImageBitmap(file);
+  const scale = 200 / Math.max(image.width, image.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width * scale;
+  canvas.height = image.height * scale;
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const data = canvas.toDataURL('image/png');
+  localStorage.setItem('photo', data);
+  showPhoto(data);
+});
+
+showPhoto(localStorage.getItem('photo'));
+let scanner = null;
+
+document.getElementById('scan').addEventListener('click', () => {
+  if (scanner) return;  // already scanning
+
+  scanner = new Html5QrcodeScanner('reader', { fps: 10, qrbox: 220 });
+
+  scanner.render(text => {
+    if (!text.startsWith('BEGIN:VCARD')) return;  // ignore other codes
+
+    contacts.push({ name: read(text, 'FN'), phone: read(text, 'TEL'), email: read(text, 'EMAIL') });
+    saveContacts();
+    scanner.clear();
+    scanner = null;
+    alert('Card saved!');
+  });
+});
 </script>
 </body>
 </html>
