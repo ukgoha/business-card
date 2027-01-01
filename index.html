@@ -11,10 +11,20 @@
   button { width: 100%; margin-top: 1rem; padding: .7rem; font: inherit; background: #14302a; color: white; border: 0; border-radius: 4px; }
   #qr { margin-top: 1rem; padding: 1rem; background: white; width: fit-content; }
   #qr:empty { display: none; }
+#card { background: #14302a; color: white; padding: 1.25rem; border-radius: 10px; border-left: 8px solid #d4a531; overflow-wrap: anywhere; }
+#card h2 { margin: 0 0 .5rem; }
+#card p { margin: .2rem 0; }
 </style>
 </head>
 <body>
   <h1>My business card</h1>
+<div id="card">
+  <h2 id="show-name"></h2>
+  <p id="show-job"></p>
+  <p id="show-company"></p>
+  <p id="show-phone"></p>
+  <p id="show-email"></p>
+</div>
 <label>Company <input id="company"></label>
   <label>Full name <input id="name"></label>
   <label>Job title <input id="job"></label>
@@ -43,7 +53,7 @@ function isReady() {
     box.innerHTML = '';
     new QRCode(box, { text: vcard, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
   });
-const fields = ['name', 'job', 'phone', 'email'];
+const fields = ['name', 'job', 'phone', 'email', 'company', 'telegram', 'website'];
 
 fields.forEach(id => {
   const input = document.getElementById(id);
@@ -84,6 +94,14 @@ function makeVcard() {
   lines.push('END:VCARD');
   return lines.join('\r\n');
 }
+function updateCard() {
+  ['name', 'job', 'company', 'phone', 'email'].forEach(id => {
+    document.getElementById('show-' + id).textContent = value(id);
+  });
+}
+
+document.addEventListener('input', updateCard);  // while typing
+updateCard();                                    // when the page opens
 </script>
 </body>
 </html>
