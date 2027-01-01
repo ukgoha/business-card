@@ -20,6 +20,8 @@
   <label>Job title <input id="job"></label>
   <label>Phone <input id="phone" type="tel"></label>
   <label>Email <input id="email" type="email"></label>
+<label>Telegram username <input id="telegram" placeholder="without @"></label>
+<label>Website <input id="website" type="url" placeholder="https://"></label>
   <button id="make">Show my QR code</button>
   <div id="qr"></div>
 <button id="save">Download contact file</button>
@@ -65,7 +67,7 @@ if (!isReady()) return;
   link.click();
 });
 function makeVcard() {
-  return [
+  const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
     'N:;' + value('name') + ';;;',
@@ -73,9 +75,14 @@ function makeVcard() {
     'ORG:' + value('company'),
     'TITLE:' + value('job'),
     'TEL;TYPE=CELL:' + value('phone'),
-    'EMAIL:' + value('email'),
-    'END:VCARD'
-  ].join('\r\n');
+    'EMAIL:' + value('email')
+  ];
+
+  if (value('telegram')) lines.push('URL:https://t.me/' + value('telegram'));
+  if (value('website')) lines.push('URL:' + value('website'));
+
+  lines.push('END:VCARD');
+  return lines.join('\r\n');
 }
 </script>
 </body>
