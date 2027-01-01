@@ -30,18 +30,7 @@
 
   document.getElementById('make').addEventListener('click', () => {
     // 1. Package the details as a vCard
-    const vcard = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      'N:;' + value('name') + ';;;',
-      'FN:' + value('name'),
-      'TITLE:' + value('job'),
-      'TEL;TYPE=CELL:' + value('phone'),
-      'EMAIL:' + value('email'),
-'ORG:' + value('company'),
-      'END:VCARD'
-    ].join('\r\n');
-
+    const vcard = makeVcard();
     // 2. Replace any old code with a new one
     const box = document.getElementById('qr');
     box.innerHTML = '';
@@ -61,7 +50,16 @@ fields.forEach(id => {
   });
 });
 document.getElementById('save').addEventListener('click', () => {
-  const vcard = [
+  const vcard = makeVcard();
+  // Turn the text into a file and download it
+  const file = new Blob([vcard], { type: 'text/vcard' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'my-card.vcf';
+  link.click();
+});
+function makeVcard() {
+  return [
     'BEGIN:VCARD',
     'VERSION:3.0',
     'N:;' + value('name') + ';;;',
@@ -72,14 +70,7 @@ document.getElementById('save').addEventListener('click', () => {
     'EMAIL:' + value('email'),
     'END:VCARD'
   ].join('\r\n');
-
-  // Turn the text into a file and download it
-  const file = new Blob([vcard], { type: 'text/vcard' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(file);
-  link.download = 'my-card.vcf';
-  link.click();
-});
+}
 </script>
 </body>
 </html>
