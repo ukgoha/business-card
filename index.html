@@ -22,7 +22,7 @@
   <label>Email <input id="email" type="email"></label>
   <button id="make">Show my QR code</button>
   <div id="qr"></div>
-
+<button id="save">Download contact file</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   // Read one input box
@@ -59,6 +59,26 @@ fields.forEach(id => {
   input.addEventListener('input', () => {
     localStorage.setItem(id, input.value);
   });
+});
+document.getElementById('save').addEventListener('click', () => {
+  const vcard = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N:;' + value('name') + ';;;',
+    'FN:' + value('name'),
+    'ORG:' + value('company'),
+    'TITLE:' + value('job'),
+    'TEL;TYPE=CELL:' + value('phone'),
+    'EMAIL:' + value('email'),
+    'END:VCARD'
+  ].join('\r\n');
+
+  // Turn the text into a file and download it
+  const file = new Blob([vcard], { type: 'text/vcard' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'my-card.vcf';
+  link.click();
 });
 </script>
 </body>
