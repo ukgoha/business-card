@@ -29,6 +29,7 @@
   const value = id => document.getElementById(id).value.trim();
 
   document.getElementById('make').addEventListener('click', () => {
+if (!isReady()) return;
     // 1. Package the details as a vCard
     const vcard = makeVcard();
     // 2. Replace any old code with a new one
@@ -50,6 +51,7 @@ fields.forEach(id => {
   });
 });
 document.getElementById('save').addEventListener('click', () => {
+if (!isReady()) return;
   const vcard = makeVcard();
   // Turn the text into a file and download it
   const file = new Blob([vcard], { type: 'text/vcard' });
@@ -70,6 +72,11 @@ function makeVcard() {
     'EMAIL:' + value('email'),
     'END:VCARD'
   ].join('\r\n');
+function isReady() {
+  if (value('name') && value('phone')) return true;
+  alert('Please enter your name and phone number first.');
+  return false;
+}
 }
 </script>
 </body>
