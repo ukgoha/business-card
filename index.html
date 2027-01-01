@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My business card</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 24rem; margin: auto; padding: 1rem; background: #eef3f1; color: #14302a; }
+  label { display: block; margin-top: .75rem; }
+  input { box-sizing: border-box; width: 100%; padding: .6rem; font: inherit; border: 1px solid #7d948e; border-radius: 4px; }
+  button { width: 100%; margin-top: 1rem; padding: .7rem; font: inherit; background: #14302a; color: white; border: 0; border-radius: 4px; }
+  #qr { margin-top: 1rem; padding: 1rem; background: white; width: fit-content; }
+  #qr:empty { display: none; }
+</style>
+</head>
+<body>
+  <h1>My business card</h1>
+<label>Company <input id="company"></label>
+  <label>Full name <input id="name"></label>
+  <label>Job title <input id="job"></label>
+  <label>Phone <input id="phone" type="tel"></label>
+  <label>Email <input id="email" type="email"></label>
+  <button id="make">Show my QR code</button>
+  <div id="qr"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // Read one input box
+  const value = id => document.getElementById(id).value.trim();
+
+  document.getElementById('make').addEventListener('click', () => {
+    // 1. Package the details as a vCard
+    const vcard = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      'N:;' + value('name') + ';;;',
+      'FN:' + value('name'),
+      'TITLE:' + value('job'),
+      'TEL;TYPE=CELL:' + value('phone'),
+      'EMAIL:' + value('email'),
+'ORG:' + value('company'),
+      'END:VCARD'
+    ].join('\r\n');
+
+    // 2. Replace any old code with a new one
+    const box = document.getElementById('qr');
+    box.innerHTML = '';
+    new QRCode(box, { text: vcard, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  });
+const fields = ['name', 'job', 'phone', 'email'];
+
+fields.forEach(id => {
+  const input = document.getElementById(id);
+
+  // When the page opens, fill in what was saved
+  input.value = localStorage.getItem(id) || '';
+
+  // Each time you type, save it
+  input.addEventListener('input', () => {
+    localStorage.setItem(id, input.value);
+  });
+});
+</script>
+</body>
+</html>
